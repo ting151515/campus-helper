@@ -6,6 +6,7 @@
   <title>Campus Life Helper</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/games.css">
   <!-- 加到主畫面用的設定 -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#3b6ea5">
@@ -34,7 +35,7 @@
   </header>
 
   <main>
-    <!-- 選單：五個功能按鈕 -->
+    <!-- 選單：六個功能按鈕 -->
     <section id="menu" class="menu" hidden>
       <button class="menu-btn" data-tab="tab-todo">
         <span class="menu-title" data-i18n="menuTodo">待辦</span>
@@ -55,6 +56,10 @@
       <button class="menu-btn" data-tab="tab-places">
         <span class="menu-title" data-i18n="menuPlaces">地點</span>
         <span class="menu-sub" data-i18n="menuPlacesSub">Places</span>
+      </button>
+      <button class="menu-btn" data-tab="tab-games">
+        <span class="menu-title" data-i18n="menuGames">休閒遊戲</span>
+        <span class="menu-sub" data-i18n="menuGamesSub">Mini Games</span>
       </button>
     </section>
 
@@ -279,6 +284,75 @@
         <button id="place-examples" type="button" class="place-secondary" data-i18n="placeExamples" hidden></button>
       </div>
     </section>
+
+    <!-- Module F：休閒遊戲，子頁面沿用標題列的返回按鈕 -->
+    <section id="tab-games" class="tab-panel" hidden>
+      <div id="games-lobby">
+        <h2 data-i18n="menuGames">休閒遊戲</h2>
+        <button class="game-choice game-jungle" data-play="monkey">
+          <span class="game-choice-copy">
+            <span class="game-label" data-i18n="gameQuick"></span>
+            <strong data-i18n="gameMonkey"></strong>
+            <span data-i18n="gameMIntro"></span>
+            <span id="game-monkey-best" class="game-record"></span>
+          </span>
+          <span class="game-poster" id="game-poster-monkey" aria-hidden="true"></span>
+        </button>
+        <button class="game-choice game-coast" data-play="mines">
+          <span class="game-choice-copy">
+            <span class="game-label" data-i18n="gameLogic"></span>
+            <strong data-i18n="gameMines"></strong>
+            <span data-i18n="gameSIntro"></span>
+            <span id="game-mines-best" class="game-record"></span>
+          </span>
+          <span class="game-poster" id="game-poster-mines" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div id="game-play" hidden>
+        <div class="game-head">
+          <h2 id="game-title"></h2>
+          <button id="game-pause" class="game-btn" data-i18n="pause"></button>
+          <button id="game-reset" class="game-btn" data-i18n="gameRestart"></button>
+        </div>
+        <div id="game-levels" role="group">
+          <button data-level="0" data-i18n="gameEasy"></button>
+          <button data-level="1" data-i18n="gameNormal"></button>
+          <button data-level="2" data-i18n="gameHard"></button>
+        </div>
+        <div class="game-stats">
+          <div><span id="game-amount-label"></span><strong id="game-amount"></strong></div>
+          <div><span id="game-clock-label"></span><strong id="game-clock"></strong></div>
+          <div><span id="game-best-label"></span><strong id="game-best"></strong></div>
+        </div>
+
+        <div id="game-stage">
+          <div id="monkey-field" hidden>
+            <div id="monkey-view" aria-hidden="true"></div>
+            <div id="monkey-holes"></div>
+          </div>
+          <div id="mine-board" hidden></div>
+          <div id="game-overlay" hidden>
+            <div>
+              <strong id="game-overlay-title"></strong>
+              <p id="game-overlay-text"></p>
+              <button class="game-main" id="game-continue"></button>
+            </div>
+          </div>
+        </div>
+        <div id="mine-tools" hidden>
+          <button id="mine-open" data-i18n="gameDig"></button>
+          <button id="mine-flag" data-i18n="gameFlag"></button>
+        </div>
+        <div id="game-result" role="status" hidden>
+          <strong id="game-outcome"></strong>
+          <button id="game-replay" class="game-main" data-i18n="gameAgain"></button>
+        </div>
+        <p class="game-help" id="game-help"></p>
+        <button id="game-choose" class="game-link" data-i18n="gameChoose"></button>
+      </div>
+      <p id="game-storage" role="alert" hidden data-i18n="gameStorage"></p>
+    </section>
   </main>
 
   <!-- 照片放大檢視 -->
@@ -297,6 +371,8 @@
   <script src="js/timer.js"></script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/places.js"></script>
+  <script src="js/game-art.js"></script>
+  <script src="js/games.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

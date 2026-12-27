@@ -7,7 +7,7 @@
 //   這樣有網路時永遠是最新版，沒網路時也打得開
 
 // 改了檔案清單或想強制大家重新下載全部檔案時，把 v1 改成 v2、v3...
-const CACHE_NAME = 'clh-v2-places';
+const CACHE_NAME = 'clh-v3-games';
 
 // 要存到手機裡的檔案（新增 js 檔、圖片、音樂時，這裡也要加上去）
 const FILES = [
@@ -25,6 +25,9 @@ const FILES = [
   'js/subjects.js',
   'js/timer.js',
   'js/places.js',
+  'css/games.css',
+  'js/game-art.js',
+  'js/games.js',
   'vendor/leaflet/leaflet.css',
   'vendor/leaflet/leaflet.js',
   'vendor/leaflet/images/layers-2x.png',

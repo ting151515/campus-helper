@@ -32,6 +32,7 @@
 | 行事曆 | 月曆檢視；行程有日期和時間（時:分） |
 | 記帳 | 分類記帳；當月總額、分類長條圖、每日堆疊長條圖、每日明細 |
 | 讀書計時 | 番茄鐘（讀書／休息循環）；今日、本週讀書分鐘數；換階段有提示音；可選讀書時播放白噪音（海浪聲）；可自訂科目，顯示今日科目比例圓餅圖 |
+| 休閒遊戲 | 中山打猴子、踩地雷，支援暫停與個人最佳紀錄 |
 | 地點 | 吃、景點、辦事三種分類，附照片、說明、地圖與步行路線 |
 | 背景音樂 | 選完語言開始播；標題列 🎵 按鈕可開關 |
 
@@ -57,12 +58,13 @@
 
 ```
 campus-helper/
-├─ index.html          所有畫面（選語言、選單、五個功能頁）都在這一個檔案
+├─ index.html          所有畫面（選語言、選單、六個功能頁）都在這一個檔案
 ├─ manifest.json       手機「加到主畫面」用的設定（名稱、圖示、顏色）
 ├─ sw.js               離線功能（service worker），沒網路也能打開
 ├─ README.md           本文件
 ├─ css/
-│  └─ style.css        所有樣式
+│  ├─ style.css        共用及原有功能樣式
+│  └─ games.css        遊戲選單、動畫及棋盤樣式
 ├─ js/
 │  ├─ storage.js       存檔／讀檔（LocalStorage）
 │  ├─ i18n.js          中英文字典與切換
@@ -74,6 +76,8 @@ campus-helper/
 │  ├─ subjects.js      讀書科目、今日科目圓餅圖
 │  ├─ timer.js         讀書計時
 │  ├─ places.js        地點清單、地圖、定位及步行路線
+│  ├─ game-art.js      原創 SVG 圖形與校園場景
+│  ├─ games.js         遊戲狀態、互動、計時與成績
 │  └─ main.js          畫面切換、按鈕綁定、啟動所有模組（最後載入）
 ├─ vendor/leaflet/     Leaflet 1.9.4、樣式、圖示與授權
 ├─ icons/              app 圖示（加到主畫面用）
@@ -87,7 +91,7 @@ campus-helper/
 `index.html` 最下面依序載入：
 
 ```
-storage → i18n → utils → music → todo → expense → calendar → subjects → timer → leaflet → places → main
+storage → i18n → utils → music → todo → expense → calendar → subjects → timer → leaflet → places → game-art → games → main
 ```
 
 後面的檔案會用到前面檔案的函式（例如每個模組都用 `save()`、`t()`），所以：
@@ -105,7 +109,7 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 選語言畫面 (#splash)
    │ 點「中文版」或「English」
    ▼
-選單 (#menu) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer / #tab-places)
+選單 (#menu) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer / #tab-places / #tab-games)
    ▲                         │
    └──────── 返回 ◀──────────┘
 選單按「返回」→ 回到選語言畫面
@@ -140,6 +144,7 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 | 存檔名稱（key） | 實際名稱 | 哪個檔案 | 內容 |
 |---|---|---|---|
 | `todos` | `clh_todos` | todo.js | 待辦陣列 |
+| `gameRecords` | `clh_gameRecords` | games.js | 打猴子最高分及三種難度的排雷最快時間（毫秒） |
 | `places` | `clh_places` | places.js | 地點陣列 |
 | `events` | `clh_events` | calendar.js | 行程陣列 |
 | `expenses` | `clh_expenses` | expense.js | 記帳陣列 |
@@ -169,6 +174,15 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 - 照片會壓縮：最長邊 `PHOTO_MAX_SIZE = 1024` 像素、JPEG 品質 `PHOTO_QUALITY = 0.7`
 - 存檔失敗（空間滿了）會取消剛加的照片並跳出提示
 - `initTodo()` 裡有一段把舊格式 `{ done: true/false }` 轉成 `status` 的程式，不要刪
+
+### 休閒遊戲 `games.js`
+
+選單 → 休閒遊戲 → 選一款遊戲。返回時先回到遊戲選單，再按一次回主選單。兩局分別保存在當前頁面的記憶體中，重新整理只保留最佳紀錄。
+
+- **中山打猴子**　每局 30 秒。點擊或使用鍵盤 1～9 操作九個洞，依照畫面由左至右、由上到下排列。一般猴子 1 分，每第五隻是皇冠猴，得 3 分。猴子出現時間逐漸縮短。
+- **踩地雷**　簡單 8×8（10 雷）、普通 10×10（18 雷）、困難 12×12（30 雷）。第一格及其鄰格不放雷。數字代表周圍地雷數。長按 450 毫秒、按滑鼠右鍵、在格子上按 F 或選「插旗」都能切換旗子。翻開所有非地雷格即通關。
+- `initGames()` 管理兩個獨立回合。各回合依序從準備進入遊戲中，可切換到暫停狀態或結束。離開頁面與隱藏分頁會停止計時器，回來要按繼續才能恢復。遊戲中使用 `performance.now()` 計算經過時間。
+- 地雷在第一次翻開時才以部分 Fisher–Yates 洗牌配置。零鄰雷格以佇列展開。所有圖形由 `game-art.js` 產生，不依賴外部資源。首次連線完成快取後兩款遊戲都能離線遊玩。
 
 ### 地點 `places.js`
 
@@ -423,8 +437,9 @@ AI 改完後，照第 9 節測試清單測過再採用。
 
 - [ ] F12 Console 沒有紅字
 - [ ] 選語言畫面 → 中文版、English 都能進入
-- [ ] 選單 5 個按鈕都能進入對應功能，「返回」正常
+- [ ] 選單 6 個按鈕都能進入對應功能，「返回」正常
 - [ ] 選單按「返回」回到選語言畫面，音樂停止
+- [ ] 遊戲：兩款遊戲均可進出，暫停續玩、最高分、三種難度、長按插旗、離線重開正常
 - [ ] 地點：新增與編輯、分類和標記同步、照片、刪除確認、定位、已存起點、步行路線、Google Maps、離線查閱
 - [ ] 待辦：新增（有／沒有截止日）、改狀態、刪除（會跳確認）、備註文字、加照片、刪照片
 - [ ] 行事曆：新增行程、切換月份、點日期看行程、刪除
