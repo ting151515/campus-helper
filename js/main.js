@@ -14,6 +14,7 @@ function showTab(tabId) {
   if (currentView === 'tab-places' && tabId !== 'tab-places') {
     placesView.leave();
   }
+  if (currentView === 'tab-games' && tabId !== 'tab-games') gamesView.leave();
   currentView = tabId;
 
   const panels = document.querySelectorAll('.tab-panel');
@@ -24,6 +25,7 @@ function showTab(tabId) {
   document.getElementById('menu').hidden = (tabId !== 'menu');
   // 地圖必須等到分頁有實際寬高後才建立。
   if (tabId === 'tab-places') placesView.enter();
+  if (tabId === 'tab-games') gamesView.enter();
 }
 
 // 開始畫面：選擇語言 → 套用語言、重畫各模組 → 進入選單
@@ -55,6 +57,8 @@ document.querySelectorAll('.menu-btn').forEach(function (btn) {
 
 // 返回按鈕：在功能頁 → 回選單；在選單 → 回開始畫面重新選語言
 document.getElementById('back-btn').addEventListener('click', function () {
+  // 遊戲中先回選擇畫面，再按一次回主選單。
+  if (currentView === 'tab-games' && gamesView.back()) return;
   if (currentView === 'menu') {
     document.getElementById('menu').hidden = true;
     document.getElementById('app-header').hidden = true;
@@ -72,6 +76,7 @@ initSubjects();
 initTimer();
 initMusic();
 const placesView = initPlaces();
+const gamesView = initGames();
 
 // 離線功能：啟動 service worker（sw.js），第一次打開時把所有檔案存到手機裡，之後沒網路也能打開
 // 只有 https 網址（GitHub Pages）或 Live Server 才能用；直接雙擊 index.html 打開時會自動略過
