@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Campus Life Helper</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
   <!-- 加到主畫面用的設定 -->
   <link rel="manifest" href="manifest.json">
@@ -33,7 +34,7 @@
   </header>
 
   <main>
-    <!-- 選單：四個功能按鈕 -->
+    <!-- 選單：五個功能按鈕 -->
     <section id="menu" class="menu" hidden>
       <button class="menu-btn" data-tab="tab-todo">
         <span class="menu-title" data-i18n="menuTodo">待辦</span>
@@ -50,6 +51,10 @@
       <button class="menu-btn" data-tab="tab-timer">
         <span class="menu-title" data-i18n="menuTimer">計時</span>
         <span class="menu-sub" data-i18n="menuTimerSub">Study Timer</span>
+      </button>
+      <button class="menu-btn" data-tab="tab-places">
+        <span class="menu-title" data-i18n="menuPlaces">地點</span>
+        <span class="menu-sub" data-i18n="menuPlacesSub">Places</span>
       </button>
     </section>
 
@@ -189,6 +194,91 @@
         </div>
       </div>
     </section>
+
+    <!-- Module E：地點清單與地圖 -->
+    <section id="tab-places" class="tab-panel" hidden>
+      <div class="places-header">
+        <h2 id="place-heading" data-i18n="menuPlaces">地點</h2>
+        <button id="place-locate" class="place-secondary" type="button"></button>
+        <button id="place-add" class="primary-btn" type="button" data-i18n="placeAdd">＋ 新增地點</button>
+        <button id="place-cancel" class="place-secondary" type="button" data-i18n="placeCancel" hidden>取消</button>
+      </div>
+
+      <div id="place-filters" role="group">
+        <button type="button" data-category="all" data-i18n="placeAll">全部</button>
+        <button type="button" data-category="food" data-i18n="placeFood">吃</button>
+        <button type="button" data-category="sight" data-i18n="placeSight">景點</button>
+        <button type="button" data-category="errand" data-i18n="placeErrand">辦事</button>
+      </div>
+
+      <div id="place-map" role="region" aria-labelledby="place-heading" hidden></div>
+      <div id="place-map-warning" class="place-warning" hidden>
+        <span role="status" id="place-map-message"></span>
+        <button type="button" class="place-secondary" id="place-retry" data-i18n="placeRetry">重試</button>
+      </div>
+      <p id="place-status" role="status" hidden></p>
+      <div id="place-trip" class="card" hidden>
+        <div class="place-trip-row">
+          <strong id="place-destination"></strong>
+          <button type="button" id="place-clear" class="place-secondary" data-i18n="placeClear">清除路線</button>
+        </div>
+        <label class="field">
+          <span data-i18n="placeFrom">起點</span>
+          <select id="place-origin"></select>
+        </label>
+        <p id="place-trip-result" role="status"></p>
+        <div class="place-trip-row">
+          <a id="place-trip-google" class="place-google" target="_blank" rel="noopener noreferrer" data-i18n="placeGoogle"></a>
+          <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM · FOSSGIS</a>
+        </div>
+      </div>
+      <div id="place-info">
+        <span id="place-map-hint" data-i18n="placeMapHint"></span>
+        <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n="placeFix"></a>
+      </div>
+
+      <form id="place-form" class="card" hidden novalidate>
+        <div class="place-fields">
+          <label class="field"><span data-i18n="placeName">名稱</span>
+            <input id="place-name" type="text" maxlength="80" required>
+          </label>
+          <label class="field"><span data-i18n="placeCategory">分類</span>
+            <select id="place-category" required>
+              <option value="food" data-i18n="placeFood">吃</option>
+              <option value="sight" data-i18n="placeSight">景點</option>
+              <option value="errand" data-i18n="placeErrand">辦事</option>
+            </select>
+          </label>
+        </div>
+        <div class="place-fields place-coords">
+          <label class="field"><span data-i18n="placeLat">緯度</span>
+            <input id="place-lat" type="number" inputmode="decimal" min="-90" max="90" step="any" placeholder="22.626" required>
+          </label>
+          <label class="field"><span data-i18n="placeLng">經度</span>
+            <input id="place-lng" type="number" inputmode="decimal" min="-180" max="180" step="any" placeholder="120.265" required>
+          </label>
+        </div>
+        <label class="field"><span data-i18n="placeAddress">地址（選填）</span>
+          <input id="place-address" type="text" maxlength="200">
+        </label>
+        <label class="field"><span data-i18n="placeNote">說明（選填）</span>
+          <textarea id="place-note" rows="3" maxlength="2000" data-i18n-placeholder="placeNoteHint"></textarea>
+        </label>
+        <div>
+          <button id="place-photo-add" class="place-secondary" type="button" data-i18n="addPhoto"></button>
+          <input id="place-photos" type="file" accept="image/*" multiple hidden>
+          <div id="place-preview" class="photo-grid"></div>
+        </div>
+        <p id="place-form-error" role="alert" hidden></p>
+        <button id="place-save" class="primary-btn" type="submit" data-i18n="placeSave">儲存地點</button>
+      </form>
+
+      <div id="place-browse">
+        <p id="place-privacy" data-i18n="placePrivacy"></p>
+        <ul id="place-list" class="item-list"></ul>
+        <button id="place-examples" type="button" class="place-secondary" data-i18n="placeExamples" hidden></button>
+      </div>
+    </section>
   </main>
 
   <!-- 照片放大檢視 -->
@@ -205,6 +295,8 @@
   <script src="js/calendar.js"></script>
   <script src="js/subjects.js"></script>
   <script src="js/timer.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

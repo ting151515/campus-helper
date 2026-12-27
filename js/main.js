@@ -11,6 +11,9 @@ function showTab(tabId) {
     timerPause();
   }
 
+  if (currentView === 'tab-places' && tabId !== 'tab-places') {
+    placesView.leave();
+  }
   currentView = tabId;
 
   const panels = document.querySelectorAll('.tab-panel');
@@ -19,6 +22,8 @@ function showTab(tabId) {
   });
 
   document.getElementById('menu').hidden = (tabId !== 'menu');
+  // 地圖必須等到分頁有實際寬高後才建立。
+  if (tabId === 'tab-places') placesView.enter();
 }
 
 // 開始畫面：選擇語言 → 套用語言、重畫各模組 → 進入選單
@@ -32,6 +37,7 @@ document.querySelectorAll('.lang-btn').forEach(function (btn) {
     renderExpense();
     renderSubjects();   // 「未分類」要跟著換語言
     renderTimer();
+    placesView.render();
     startBgm();   // 開始播背景音樂（這次點擊讓瀏覽器允許播放）
 
     document.getElementById('splash').hidden = true;
@@ -40,7 +46,7 @@ document.querySelectorAll('.lang-btn').forEach(function (btn) {
   });
 });
 
-// 選單的三個按鈕：點了進入對應的功能
+// 選單的功能按鈕：點了進入對應的功能
 document.querySelectorAll('.menu-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
     showTab(btn.dataset.tab);
@@ -65,6 +71,7 @@ initExpense();
 initSubjects();
 initTimer();
 initMusic();
+const placesView = initPlaces();
 
 // 離線功能：啟動 service worker（sw.js），第一次打開時把所有檔案存到手機裡，之後沒網路也能打開
 // 只有 https 網址（GitHub Pages）或 Live Server 才能用；直接雙擊 index.html 打開時會自動略過

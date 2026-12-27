@@ -32,9 +32,10 @@
 | 行事曆 | 月曆檢視；行程有日期和時間（時:分） |
 | 記帳 | 分類記帳；當月總額、分類長條圖、每日堆疊長條圖、每日明細 |
 | 讀書計時 | 番茄鐘（讀書／休息循環）；今日、本週讀書分鐘數；換階段有提示音；可選讀書時播放白噪音（海浪聲）；可自訂科目，顯示今日科目比例圓餅圖 |
+| 地點 | 吃、景點、辦事三種分類，附照片、說明、地圖與步行路線 |
 | 背景音樂 | 選完語言開始播；標題列 🎵 按鈕可開關 |
 
-不需要安裝任何套件，也不需要網路就能在電腦上跑（圖表是用 HTML/CSS 畫的，沒有用外部圖表套件）。
+不用安裝套件。地圖底圖與路線需要網路，地點清單、照片及其他功能仍可離線使用。
 
 ---
 
@@ -56,7 +57,7 @@
 
 ```
 campus-helper/
-├─ index.html          所有畫面（選語言、選單、四個功能頁）都在這一個檔案
+├─ index.html          所有畫面（選語言、選單、五個功能頁）都在這一個檔案
 ├─ manifest.json       手機「加到主畫面」用的設定（名稱、圖示、顏色）
 ├─ sw.js               離線功能（service worker），沒網路也能打開
 ├─ README.md           本文件
@@ -72,7 +73,9 @@ campus-helper/
 │  ├─ calendar.js      行事曆
 │  ├─ subjects.js      讀書科目、今日科目圓餅圖
 │  ├─ timer.js         讀書計時
+│  ├─ places.js        地點清單、地圖、定位及步行路線
 │  └─ main.js          畫面切換、按鈕綁定、啟動所有模組（最後載入）
+├─ vendor/leaflet/     Leaflet 1.9.4、樣式、圖示與授權
 ├─ icons/              app 圖示（加到主畫面用）
 └─ music/
    ├─ bgm.mp3          背景音樂（原創，無授權問題）
@@ -84,7 +87,7 @@ campus-helper/
 `index.html` 最下面依序載入：
 
 ```
-storage → i18n → utils → music → todo → expense → calendar → subjects → timer → main
+storage → i18n → utils → music → todo → expense → calendar → subjects → timer → leaflet → places → main
 ```
 
 後面的檔案會用到前面檔案的函式（例如每個模組都用 `save()`、`t()`），所以：
@@ -102,7 +105,7 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 選語言畫面 (#splash)
    │ 點「中文版」或「English」
    ▼
-選單 (#menu) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer)
+選單 (#menu) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer / #tab-places)
    ▲                         │
    └──────── 返回 ◀──────────┘
 選單按「返回」→ 回到選語言畫面
@@ -137,6 +140,7 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 | 存檔名稱（key） | 實際名稱 | 哪個檔案 | 內容 |
 |---|---|---|---|
 | `todos` | `clh_todos` | todo.js | 待辦陣列 |
+| `places` | `clh_places` | places.js | 地點陣列 |
 | `events` | `clh_events` | calendar.js | 行程陣列 |
 | `expenses` | `clh_expenses` | expense.js | 記帳陣列 |
 | `timerSettings` | `clh_timerSettings` | timer.js | `{ studyMin, breakMin }` |
@@ -165,6 +169,15 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 - 照片會壓縮：最長邊 `PHOTO_MAX_SIZE = 1024` 像素、JPEG 品質 `PHOTO_QUALITY = 0.7`
 - 存檔失敗（空間滿了）會取消剛加的照片並跳出提示
 - `initTodo()` 裡有一段把舊格式 `{ done: true/false }` 轉成 `status` 的程式，不要刪
+
+### 地點 `places.js`
+
+- `initPlaces()` 綁定事件並回傳 `placesView`。切換語言呼叫 `render()`，進入頁面後才由 `enter()` 建立 Leaflet 地圖。`leave()` 會取消請求並釋放地圖。
+- 一筆資料包含 `id`、`name`、`category`（`food`、`sight`、`errand`）、`lat`、`lng`、`address`、`note`、`photos`。照片沿用 `todo.js` 的 `compressImage()`。只有按下儲存且寫入成功才更新清單。
+- 名稱、分類與座標必填。可以點圖、使用目前位置或手動輸入經緯度。地址是補充文字，不會自動轉成座標。清單空白時可自行加入三個範例，含 `sample: true` 的範例會依語言顯示，手動修改後視為一般地點。
+- 位置權限僅在操作時要求，請用 HTTPS 或 localhost。若拒絕定位，可改用已存地點當起點。「路線」會把起終點座標送到 [FOSSGIS 的 OSRM 步行服務](https://routing.openstreetmap.de/about.html)，每秒最多一次，僅供小量使用。服務可能記錄查詢。距離和時間取自步行路網，路線終點與標記相差超過 25 公尺時會提示。
+- [Leaflet 1.9.4](https://leafletjs.com/download) 使用 BSD-2-Clause 授權，請保留 `vendor/leaflet/LICENSE`。底圖與路網資料 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。不預先下載圖磚，只使用一般瀏覽器快取，見[圖磚使用規則](https://operations.osmfoundation.org/policies/tiles/)。需要語音導航可另外開啟 Google Maps。
+- 範例座標參考 [活動中心站](https://www.openstreetmap.org/node/2811225807)、[行政大樓站](https://www.openstreetmap.org/node/2470169291) 及[交通部觀光署的西子灣資料](https://www.tad.gov.tw/m1.aspx?id=624&sNo=0001121)。餐飲位置參考[中山大學校園設施](https://oia.nsysu.edu.tw/p/412-1308-20769.php?Lang=en)。兩個校內標記都在公車站附近。
 
 ### 行事曆 `calendar.js`
 
@@ -247,7 +260,7 @@ IDLE（準備開始）──開始──▶ STUDY（讀書中）──時間到�
 - 音樂用 `<audio>` 播放時瀏覽器會用 Range 請求（只要檔案的一段），沒網路時由 `rangeResponse()` 從備份切出那一段
 - 在 `main.js` 最後註冊；只有 https（GitHub Pages）或 Live Server 有效，直接雙擊 `index.html` 打開時會自動略過
 - **新增檔案（js、圖片、音樂）時，要把路徑加進 `sw.js` 的 `FILES`**，不然離線時會少那個檔案
-- 想強制大家重新下載全部檔案：把 `CACHE_NAME` 的 `clh-v1` 改成 `clh-v2`
+- 想強制大家重新下載全部檔案：替 `CACHE_NAME` 換一個新的 `clh-v` 版本名稱
 
 ### 共用工具 `utils.js`
 
@@ -410,8 +423,9 @@ AI 改完後，照第 9 節測試清單測過再採用。
 
 - [ ] F12 Console 沒有紅字
 - [ ] 選語言畫面 → 中文版、English 都能進入
-- [ ] 選單 4 個按鈕都能進入對應功能，「返回」正常
+- [ ] 選單 5 個按鈕都能進入對應功能，「返回」正常
 - [ ] 選單按「返回」回到選語言畫面，音樂停止
+- [ ] 地點：新增與編輯、分類和標記同步、照片、刪除確認、定位、已存起點、步行路線、Google Maps、離線查閱
 - [ ] 待辦：新增（有／沒有截止日）、改狀態、刪除（會跳確認）、備註文字、加照片、刪照片
 - [ ] 行事曆：新增行程、切換月份、點日期看行程、刪除
 - [ ] 記帳：新增、刪除、切換月份、圖表和每日明細正確

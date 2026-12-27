@@ -7,7 +7,7 @@
 //   這樣有網路時永遠是最新版，沒網路時也打得開
 
 // 改了檔案清單或想強制大家重新下載全部檔案時，把 v1 改成 v2、v3...
-const CACHE_NAME = 'clh-v1';
+const CACHE_NAME = 'clh-v2-places';
 
 // 要存到手機裡的檔案（新增 js 檔、圖片、音樂時，這裡也要加上去）
 const FILES = [
@@ -24,6 +24,14 @@ const FILES = [
   'js/calendar.js',
   'js/subjects.js',
   'js/timer.js',
+  'js/places.js',
+  'vendor/leaflet/leaflet.css',
+  'vendor/leaflet/leaflet.js',
+  'vendor/leaflet/images/layers-2x.png',
+  'vendor/leaflet/images/layers.png',
+  'vendor/leaflet/images/marker-icon-2x.png',
+  'vendor/leaflet/images/marker-icon.png',
+  'vendor/leaflet/images/marker-shadow.png',
   'js/main.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -50,7 +58,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
-        if (name !== CACHE_NAME) {
+        if (/^clh-v/.test(name) && name !== CACHE_NAME) {
           return caches.delete(name);
         }
       }));
