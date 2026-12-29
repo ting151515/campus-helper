@@ -1,7 +1,10 @@
 // Module B：記帳
 // 資料格式：{ id, amount, category, date, note }
+// 每月預算：一個數字（存在 LocalStorage 的 monthlyBudget），0 = 沒設定；每個月都用同一個金額
 
 let expenses = [];
+let monthlyBudget = 0;
+const BUDGET_WARN = 0.8;   // 用到預算的 80% 就變紅色提醒
 
 const EXPENSE_CATEGORIES = ['餐費', '交通', '文具', '娛樂', '其他'];
 
@@ -19,6 +22,9 @@ const DAY_CHART_HEIGHT = 140;   // 每日花費長條圖的最高高度（像素
 // ---------- 初始化 ----------
 function initExpense() {
   expenses = load('expenses', []);
+  monthlyBudget = load('monthlyBudget', 0);
+  document.getElementById('exp-budget').value = (monthlyBudget > 0) ? monthlyBudget : '';
+  document.getElementById('exp-budget').addEventListener('change', saveBudget);
 
   renderCategoryOptions();
 
@@ -60,8 +66,9 @@ function addExpense() {
     return;
   }
 
+  const id = makeId(expenses);
   expenses.push({
-    id: makeId(expenses),
+    id: id,
     amount: amount,
     category: document.getElementById('exp-category').value,
     date: dateInput.value,
@@ -72,15 +79,18 @@ function addExpense() {
   amountInput.value = '';
   noteInput.value = '';
   renderExpense();
+  animateNew('exp-daily', id);   // 新的一筆淡入（ui.js）
 }
 
 // ---------- 刪除 ----------
-function deleteExpense(id) {
-  expenses = expenses.filter(function (e) {
-    return e.id !== id;
+function deleteExpense(id, li) {
+  fadeOutThen(li, function () {   // 先淡出再刪（ui.js）
+    expenses = expenses.filter(function (e) {
+      return e.id !== id;
+    });
+    save('expenses', expenses);
+    renderExpense();
   });
-  save('expenses', expenses);
-  renderExpense();
 }
 
 // ---------- 畫面更新 ----------
@@ -118,10 +128,52 @@ function renderExpense() {
   });
 
   document.getElementById('exp-total').textContent = 'NT$ ' + total.toLocaleString();
+  renderBudget(total);
   renderHighlight(catTotals, days);
   renderCategoryChart(catTotals);
   renderDayChart(month, days);
   renderDaily(days);
+}
+
+// ---------- 每月預算 ----------
+function saveBudget() {
+  const input = document.getElementById('exp-budget');
+  const value = Number(input.value);
+  if (input.value.trim() === '' || value === 0) {
+    monthlyBudget = 0;   // 清空 = 不設定預算
+  } else if (value > 0) {
+    monthlyBudget = Math.round(value);
+  } else {
+    alert(t('budgetBad'));
+  }
+  input.value = (monthlyBudget > 0) ? monthlyBudget : '';
+  save('monthlyBudget', monthlyBudget);
+  renderExpense();
+}
+
+// 進度條：花了多少 / 預算；剩多少或超支多少
+function renderBudget(total) {
+  const box = document.getElementById('exp-budget-box');
+  if (monthlyBudget <= 0) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const ratio = total / monthlyBudget;
+  const fill = document.getElementById('exp-budget-fill');
+  fill.style.width = Math.min(100, ratio * 100) + '%';
+  box.classList.toggle('warn', ratio >= BUDGET_WARN);
+
+  const text = document.getElementById('exp-budget-text');
+  if (total > monthlyBudget) {
+    text.textContent = tf('budgetOver', { budget: monthlyBudget.toLocaleString(), amt: (total - monthlyBudget).toLocaleString() });
+  } else {
+    text.textContent = tf('budgetLeft', {
+      budget: monthlyBudget.toLocaleString(),
+      amt: (monthlyBudget - total).toLocaleString(),
+      pct: Math.round(ratio * 100)
+    });
+  }
 }
 
 // 花費最高的分類與日期
@@ -315,6 +367,7 @@ function renderDaily(days) {
     ul.className = 'day-items';
     d.items.forEach(function (e) {
       const li = document.createElement('li');
+      li.dataset.id = e.id;   // 新增動畫用：找到剛新增的那一筆
 
       const text = document.createElement('span');
       text.className = 'item-info';
@@ -328,7 +381,7 @@ function renderDaily(days) {
       del.className = 'del-btn';
       del.textContent = t('del');
       del.addEventListener('click', function () {
-        deleteExpense(e.id);
+        deleteExpense(e.id, li);
       });
 
       li.appendChild(text);

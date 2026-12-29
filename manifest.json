@@ -1,6 +1,6 @@
 {
-  "name": "Campus Life Helper",
-  "short_name": "Campus Helper",
+  "name": "University Life Assistant",
+  "short_name": "University Life Assistant",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

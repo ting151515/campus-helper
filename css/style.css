@@ -49,7 +49,9 @@ main {
 
 .splash h1 {
   margin: 0;
+  padding: 0 16px;
   font-size: 36px;
+  text-align: center;         /* 名稱較長，換行時也置中 */
 }
 
 .splash p {
@@ -103,13 +105,15 @@ header {
   border: 1px solid #fff;
   background: none;
   border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 18px;
+  padding: 2px 10px;
+  font-size: 20px;
+  font-weight: bold;
   cursor: pointer;
 }
 
 .music-btn.off {
   opacity: 0.6;               /* 關閉時顏色變淡 */
+  text-decoration: line-through;   /* 再加刪除線，一看就知道是關的 */
 }
 
 /* ===== 選單：五個功能按鈕 ===== */
@@ -245,8 +249,14 @@ header {
   margin-top: 8px;
 }
 
+.subject-add-row button {
+  white-space: nowrap;        /* 「新增」不換行（原本會被擠成「新／增」兩行） */
+  flex-shrink: 0;             /* 輸入框變長時，按鈕不會被壓窄 */
+}
+
 .subject-add-row input {
   flex: 1;
+  min-width: 0;
   padding: 6px;
   font-size: 16px;
 }
@@ -532,8 +542,26 @@ header {
   align-self: flex-end;
 }
 
-.form-grid #ev-title {
+.form-grid #ev-title,
+.form-grid .ev-remind-field {
   grid-column: 1 / 3;
+}
+
+/* 行事曆表單：欄位多了，兩欄寬度固定平分，輸入框不會撐出卡片 */
+#tab-calendar .form-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+#tab-calendar .form-grid > *,
+.form-grid .field input,
+.form-grid .field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.ev-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .card-title {
@@ -686,6 +714,68 @@ header {
 .photo-viewer img {
   max-width: 95%;
   max-height: 95%;
+}
+
+/* 待辦照片：修改中點照片 = 選取（藍框 + 右上角 ✓） */
+.photo-cell.selected img {
+  outline: 3px solid #3b6ea5;
+  outline-offset: 2px;
+  opacity: 0.8;
+}
+
+.photo-cell.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3b6ea5;
+  color: #fff;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.photo-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #777;
+}
+
+/* 照片下面那一列：左「加入照片」、右「確認」「刪除」或「修改照片」 */
+.photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.photo-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.photo-btns button,
+.photo-actions .nav-btn {
+  padding: 6px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.photo-delete-btn {
+  border: none;
+  border-radius: 6px;
+  background: #d9534f;
+  color: #fff;
+  cursor: pointer;
+}
+
+.photo-delete-btn:disabled {
+  background: #e8b4b2;   /* 還沒選照片：淡紅色，不能按 */
+  cursor: default;
 }
 
 /* ===== Module D：行事曆 ===== */
@@ -1088,4 +1178,451 @@ button.place-title:hover { text-decoration: underline; }
   #tab-places .place-item .place-google { order: 4; flex-basis: 100%; padding-bottom: 0; }
   #tab-places .places-header button { padding-inline: 9px; }
   #tab-places .places-header h2 { font-size: 17px; }
+}
+
+/* =====================================================================
+   以下是這次新增的樣式
+   ===================================================================== */
+
+/* ===== #13～17 手感：讓操作更像 app（只改 CSS，不動程式邏輯） ===== */
+html {
+  -webkit-tap-highlight-color: transparent;   /* #13 點按鈕時不閃藍色／灰色的框 */
+  touch-action: manipulation;                 /* #15 快速點兩下不會放大（兩指縮放仍可用） */
+  overscroll-behavior-y: none;                /* #16 往下拉不會回彈、不會重新整理 */
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+/* #14 長按按鈕、選單、標題列的文字不反白（輸入框、待辦內容仍可選字） */
+button,
+label,
+header,
+.menu,
+.cal-grid,
+.splash {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;                /* iPhone 長按不跳出「拷貝」選單 */
+}
+
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* #17 iPhone 瀏海、底部橫條：自動留出空間（env() 在沒有瀏海的手機上是 0） */
+header {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.splash {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ===== 標題列：多了齒輪（設定）按鈕；名稱較長，窄螢幕會換成兩行，不會被截掉 ===== */
+header h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(15px, 4.4vw, 20px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.settings-btn {
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+header .back-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ===== #18 開場動畫 ===== */
+.splash-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 第一次打開：圖示、標題淡入往上浮，接著出現說明和語言按鈕 */
+.splash.intro-full .splash-icon,
+.splash.intro-full h1 {
+  animation: rise-in 0.5s ease-out both;
+}
+
+.splash.intro-full h1 {
+  animation-delay: 0.1s;
+}
+
+.splash.intro-full p,
+.splash.intro-full .lang-buttons {
+  animation: rise-in 0.35s ease-out 0.45s both;
+}
+
+/* 之後打開：整個畫面很短的淡入 */
+.splash.intro-short {
+  animation: fade-in 0.25s ease-out both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ===== #19 #20 換頁動畫 ===== */
+.page-forward {
+  animation: slide-from-right 0.28s ease-out;   /* 選單 → 功能頁：從右邊滑進來 */
+}
+
+.page-back {
+  animation: slide-from-left 0.28s ease-out;    /* 功能頁 → 選單：從左邊滑回來，像退回上一頁 */
+}
+
+.page-fade {
+  animation: fade-in 0.2s ease-out;             /* 開始畫面 → 選單：淡入 */
+}
+
+@keyframes slide-from-right {
+  from { opacity: 0; transform: translateX(32px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes slide-from-left {
+  from { opacity: 0; transform: translateX(-32px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ===== #21 按鈕：按下時縮小一點再彈回 ===== */
+.menu-btn,
+.primary-btn,
+.lang-btn,
+.today-row,
+.timer-buttons button {
+  transition: transform 0.12s ease-out;
+}
+
+.menu-btn:active,
+.primary-btn:active,
+.lang-btn:active,
+.today-row:active,
+.timer-buttons button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* ===== #22 新增／刪除項目 ===== */
+.item-new {
+  animation: item-in 0.3s ease-out;
+}
+
+.item-leave {
+  transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 動畫關閉（設定裡關掉，或手機開了「減少動態效果」）：所有動畫、過渡都取消 */
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ===== #4 計時器：分＋秒輸入、休息開關 ===== */
+.time-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.timer-settings .time-inputs input {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.timer-time-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #c9302c;
+}
+
+.time-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.break-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.break-switch input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.time-field.off .time-inputs {
+  opacity: 0.45;   /* 休息關掉時，只有輸入框變淡（勾選框維持清楚） */
+}
+
+/* ===== #27 提示音選擇 ===== */
+.beep-title {
+  margin-top: 12px;
+}
+
+.beep-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.beep-row.off {
+  opacity: 0.45;   /* 提示音關掉時，選單和試聽變淡 */
+}
+
+.beep-select {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.beep-select select {
+  margin-top: 4px;
+  padding: 6px;
+  font-size: 16px;
+}
+
+.beep-row .nav-btn {
+  padding: 8px 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* ===== #33 每月預算 ===== */
+.budget-field {
+  margin-top: 10px;
+}
+
+.budget-box {
+  margin-top: 8px;
+}
+
+.budget-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.budget-fill {
+  height: 100%;
+  background: #5cb85c;
+  border-radius: 5px;
+  transition: width 0.3s;
+}
+
+.budget-text {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.budget-box.warn .budget-fill {
+  background: #d9534f;   /* 用到 80% 以上變紅色 */
+}
+
+.budget-box.warn .budget-text {
+  color: #c9302c;
+  font-weight: bold;
+}
+
+/* ===== #32 主選單的今日摘要 ===== */
+.today-card {
+  grid-column: 1 / -1;   /* 佔滿選單的兩欄 */
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  padding: 12px 14px 6px;
+}
+
+.today-date {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #3b6ea5;
+}
+
+.today-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  border-top: 1px solid #eee;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.today-label {
+  flex-shrink: 0;
+  width: 3.5em;
+  font-weight: bold;
+  color: #777;
+}
+
+.today-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.today-row::after {
+  content: '›';
+  color: #aaa;
+  font-size: 18px;
+}
+
+/* ===== 提醒視窗、設定視窗（共用：畫面中間的白色卡片，後面變暗） ===== */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.sheet-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px 18px;
+  animation: rise-in 0.25s ease-out;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.sheet-head .sheet-title {
+  margin: 0;
+}
+
+.sheet-ok {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.reminder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reminder-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+
+.reminder-tag {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff1dc;
+  color: #a35d00;
+}
+
+.set-group {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  color: #3b6ea5;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 3em;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.set-value {
+  text-align: right;
+  font-size: 13px;
+  color: #666;
+}
+
+.set-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.set-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.set-hint {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: #777;
 }

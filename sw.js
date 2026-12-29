@@ -5,9 +5,12 @@
 //   2. 之後每次要檔案：先從網路抓最新版（順便更新手機裡的備份）
 //      → 網路抓不到（沒網路）才用手機裡的備份
 //   這樣有網路時永遠是最新版，沒網路時也打得開
+//   例外：音樂檔（music/ 資料夾）改成「先用手機裡的備份，沒有才上網抓」
+//         原因：在學校連著校園 Wi-Fi 但還沒登入、或訊號很弱時，網路請求會一直卡住（不是馬上失敗），
+//         背景音樂就一直等不到檔案、放不出來。音樂檔幾乎不會改，直接用備份最穩
 
 // 改了檔案清單或想強制大家重新下載全部檔案時，把 v1 改成 v2、v3...
-const CACHE_NAME = 'clh-v3-games';
+const CACHE_NAME = 'clh-v4-update';
 
 // 要存到手機裡的檔案（新增 js 檔、圖片、音樂時，這裡也要加上去）
 const FILES = [
@@ -35,6 +38,10 @@ const FILES = [
   'vendor/leaflet/images/marker-icon-2x.png',
   'vendor/leaflet/images/marker-icon.png',
   'vendor/leaflet/images/marker-shadow.png',
+  'js/ui.js',
+  'js/reminders.js',
+  'js/settings.js',
+  'js/today.js',
   'js/main.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -80,6 +87,12 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
+  // 音樂檔：先用手機裡的備份
+  if (new URL(request.url).pathname.indexOf('/music/') !== -1) {
+    event.respondWith(musicResponse(request));
+    return;
+  }
+
   // 音樂用 <audio> 播放時，瀏覽器會用 Range（只要檔案的某一段）來要檔案，要另外處理
   if (request.headers.has('range')) {
     event.respondWith(rangeResponse(request));
@@ -114,6 +127,25 @@ self.addEventListener('fetch', function (event) {
   );
 });
 
+// 音樂檔：手機裡有備份就直接用（有 Range 就切出要的那一段）；沒有備份才上網抓，抓到順便存起來
+function musicResponse(request) {
+  return caches.match(request.url, { ignoreSearch: true }).then(function (cached) {
+    if (cached) {
+      return request.headers.has('range') ? sliceRange(cached, request) : cached;
+    }
+    return fetch(request).then(function (response) {
+      // 只存完整的檔案（200）；Range 請求拿到的是一部分（206），不能存
+      if (response.status === 200) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          cache.put(request.url, copy);
+        });
+      }
+      return response;
+    });
+  });
+}
+
 // 處理 Range 請求（音樂檔）：先試網路；沒網路時，從手機裡的完整檔案切出要的那一段
 function rangeResponse(request) {
   return fetch(request).catch(function () {
@@ -121,21 +153,26 @@ function rangeResponse(request) {
       if (!cached) {
         return Response.error();
       }
-      return cached.arrayBuffer().then(function (data) {
-        // Range 的格式：bytes=開始-結束，例如 bytes=0-1023；結束可以省略（代表到檔案最後）
-        const match = /bytes=(\d*)-(\d*)/.exec(request.headers.get('range'));
-        const start = match && match[1] ? Number(match[1]) : 0;
-        const end = match && match[2] ? Number(match[2]) : data.byteLength - 1;
-        const part = data.slice(start, end + 1);
-        return new Response(part, {
-          status: 206,   // 206 = 只回傳檔案的一部分
-          headers: {
-            'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
-            'Content-Range': 'bytes ' + start + '-' + end + '/' + data.byteLength,
-            'Content-Length': String(part.byteLength)
-          }
-        });
-      });
+      return sliceRange(cached, request);
+    });
+  });
+}
+
+// 從完整的檔案（cached）切出 Range 要的那一段，回傳 206
+function sliceRange(cached, request) {
+  return cached.arrayBuffer().then(function (data) {
+    // Range 的格式：bytes=開始-結束，例如 bytes=0-1023；結束可以省略（代表到檔案最後）
+    const match = /bytes=(\d*)-(\d*)/.exec(request.headers.get('range'));
+    const start = match && match[1] ? Number(match[1]) : 0;
+    const end = match && match[2] ? Number(match[2]) : data.byteLength - 1;
+    const part = data.slice(start, end + 1);
+    return new Response(part, {
+      status: 206,   // 206 = 只回傳檔案的一部分
+      headers: {
+        'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + data.byteLength,
+        'Content-Length': String(part.byteLength)
+      }
     });
   });
 }

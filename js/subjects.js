@@ -118,8 +118,8 @@ function renderSubjects() {
 function renderStudyPie() {
   const today = dateToString(new Date());
 
-  // 1. 加總今天每個科目的分鐘數（照第一次出現的順序排顏色）
-  const totals = {};    // { 科目: 分鐘 }
+  // 1. 加總今天每個科目的秒數（照第一次出現的順序排顏色）
+  const totals = {};    // { 科目: 秒 }
   const order = [];     // 科目出現的順序
   let sum = 0;
   studySessions.forEach(function (s) {   // studySessions 定義在 timer.js
@@ -131,8 +131,8 @@ function renderStudyPie() {
       totals[name] = 0;
       order.push(name);
     }
-    totals[name] = totals[name] + s.minutes;
-    sum = sum + s.minutes;
+    totals[name] = totals[name] + s.seconds;
+    sum = sum + s.seconds;
   });
 
   const pie = document.getElementById('study-pie');
@@ -160,7 +160,7 @@ function renderStudyPie() {
   });
   pie.style.background = 'conic-gradient(' + parts.join(', ') + ')';
 
-  // 3. 右邊的說明：顏色、科目、分鐘、百分比
+  // 3. 右邊的說明：顏色、科目、讀書時間、百分比
   order.forEach(function (name, i) {
     const li = document.createElement('li');
 
@@ -174,7 +174,7 @@ function renderStudyPie() {
 
     const value = document.createElement('span');
     value.className = 'pie-value';
-    value.textContent = tf('pieValue', { min: totals[name], pct: Math.round(totals[name] / sum * 100) });
+    value.textContent = tf('pieValue', { time: durationText(totals[name]), pct: Math.round(totals[name] / sum * 100) });   // durationText 在 timer.js
 
     li.appendChild(dot);
     li.appendChild(label);

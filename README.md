@@ -1,4 +1,4 @@
-# Campus Life Helper — 開發說明
+# University Life Assistant — 開發說明
 
 這份文件說明目前雛形的結構、資料格式和修改方式。修改程式前請先讀完「修改前必讀」。
 
@@ -14,27 +14,44 @@
 6. [中英文切換（i18n）](#6-中英文切換i18n)
 7. [修改前必讀](#7-修改前必讀)
 8. [常見修改範例](#8-常見修改範例)
-9. [測試清單](#9-測試清單)
-10. [上傳到 GitHub Pages](#10-上傳到-github-pages)
-11. [已知限制](#11-已知限制)
-12. [名詞解釋](#12-名詞解釋)
+9. [上傳到 GitHub Pages](#9-上傳到-github-pages)
+10. [已知限制](#10-已知限制)
+11. [名詞解釋](#11-名詞解釋)
 
 ---
 
 ## 1. 這個 app 是什麼
 
-給大學生用的生活小幫手，任何學校都能用。網頁 app，只用 **HTML / CSS / JavaScript**，**沒有後端、沒有資料庫**，資料存在使用者自己的瀏覽器（LocalStorage）。
+給大學生用的生活小幫手，任何學校都能用。App 名稱跟提案一樣：**University Life Assistant**（GitHub 網址仍是 `campus-helper`，不要改）。網頁 app，只用 **HTML / CSS / JavaScript**，**沒有後端、沒有資料庫**，資料存在使用者自己的瀏覽器（LocalStorage）。
+
+### 目前所有功能
 
 | 功能 | 說明 |
 |---|---|
-| 選語言畫面 | 一打開先選「中文版」或「English」 |
-| 待辦事項 | 狀態手動選：未完成（黃）／緊急（紅）／已完成（綠）；可選截止日；每筆可加備註文字和照片 |
-| 行事曆 | 月曆檢視；行程有日期和時間（時:分） |
-| 記帳 | 分類記帳；當月總額、分類長條圖、每日堆疊長條圖、每日明細 |
-| 讀書計時 | 番茄鐘（讀書／休息循環）；今日、本週讀書分鐘數；換階段有提示音；可選讀書時播放白噪音（海浪聲）；可自訂科目，顯示今日科目比例圓餅圖 |
+| 開始畫面 | 一打開先選「中文版」或「English」；第一次打開有開場動畫（圖示、標題淡入往上浮），之後只有短淡入，點一下畫面可跳過 |
+| 今日提醒 | 選完語言後跳出：已到提醒時間的行程（即將開始）、今天其他行程、今天到期／明天到期的待辦（未完成的） |
+| 主選單 | 六個功能按鈕；最上面是**今日摘要**（今天到期的待辦、今天的行程、今天花多少錢），點一列直接進入該功能 |
+| 標題列 | 返回、齒輪（設定）、♪（背景音樂開關） |
+| 待辦事項 | 狀態手動選：未完成（黃）／緊急（紅）／已完成（綠）；截止日選填，自動顯示剩幾天／已過期幾天；每筆可加備註文字和照片 |
+| 待辦照片 | 修改中：點照片 = 選取（藍框＋✓），「刪除」刪掉選取的、「確認」完成；確認後照片鎖定，點照片 = 放大，要再改按「修改照片」 |
+| 行事曆 | 月曆檢視、切換月份；行程有名稱、日期、時間（選填，不填 = 整天）、地點（選填）、備註（選填）、提醒（不提醒／10 分鐘前／1 小時前／1 天前）；刪除前會確認 |
+| 行程提醒 | app 開著時每 30 秒檢查，提醒時間到就跳出提醒視窗並響提示音 |
+| 記帳 | 分類記帳；當月總額、花費最高的分類與日期、分類長條圖、每日堆疊長條圖、每日明細 |
+| 每月預算 | 記帳頁可設定每月預算（選填），顯示已用幾 %、還剩多少；用到 80% 變紅色，超過顯示超支多少 |
+| 讀書計時 | 番茄鐘（讀書／休息循環），讀書、休息時間可設定到**秒**；「休息」旁勾選「需要休息時間」，不勾 = 讀書時間到就停止；今日、本週讀書時間（到秒）；離開計時頁、切到別的 App 都會自動暫停 |
+| 提示音 | 計時換階段、行程提醒的聲音；可選「嗶嗶／鈴聲／柔和」、可試聽；勾選「提示聲」可關閉 |
+| 讀書科目 | 可自訂科目，顯示今日科目比例圓餅圖 |
+| 白噪音 | 讀書時播放海浪聲（勾選才播），播放時背景音樂自動暫停；開始、停止會淡入淡出 |
+| 背景音樂 | 選完語言開始播；標題列 ♪ 可開關（關閉時加刪除線） |
+| 設定（齒輪） | 背景音樂音量、白噪音音量兩個滑桿（0～100%，會記住；Android、iPhone 都有效） |
 | 休閒遊戲 | 中山打猴子、踩地雷，支援暫停與個人最佳紀錄 |
 | 地點 | 吃、景點、辦事三種分類，附照片、說明、地圖與步行路線 |
-| 背景音樂 | 選完語言開始播；標題列 🎵 按鈕可開關 |
+| 動畫 | 換頁（選單 → 功能頁從右邊滑入、返回時選單從左邊滑回）、按鈕按下縮一下、新增項目淡入、刪除項目淡出；手機開「減少動態效果」時自動關閉 |
+| 手感 | 點按鈕不閃框、長按不反白、點兩下不放大、往下拉不回彈、iPhone 瀏海和底部橫條自動留空間 |
+| 離線 | 有網路打開一次後，沒網路也能用；音樂檔優先用手機裡的備份（校園 Wi-Fi 卡住時也能播） |
+| 中英文 | 所有畫面文字都有中文、English |
+
+Android、iPhone 都用同一套做法（例如背景音樂、提示音、白噪音都透過 Web Audio 播放），兩邊功能一樣。只有一邊支援的功能（震動、手機通知等）都沒有做。
 
 不用安裝套件。地圖底圖與路線需要網路，地點清單、照片及其他功能仍可離線使用。
 
@@ -58,7 +75,7 @@
 
 ```
 campus-helper/
-├─ index.html          所有畫面（選語言、選單、六個功能頁）都在這一個檔案
+├─ index.html          所有畫面（選語言、選單、六個功能頁、提醒視窗、設定視窗）都在這一個檔案
 ├─ manifest.json       手機「加到主畫面」用的設定（名稱、圖示、顏色）
 ├─ sw.js               離線功能（service worker），沒網路也能打開
 ├─ README.md           本文件
@@ -69,7 +86,8 @@ campus-helper/
 │  ├─ storage.js       存檔／讀檔（LocalStorage）
 │  ├─ i18n.js          中英文字典與切換
 │  ├─ utils.js         共用小工具（日期轉字串、產生 id 等）
-│  ├─ music.js         背景音樂、讀書白噪音、計時提示音
+│  ├─ ui.js            動畫（開場、換頁、新增／刪除項目）
+│  ├─ music.js         背景音樂、讀書白噪音、提示音（選聲音、開關）
 │  ├─ todo.js          待辦事項
 │  ├─ expense.js       記帳
 │  ├─ calendar.js      行事曆
@@ -78,6 +96,9 @@ campus-helper/
 │  ├─ places.js        地點清單、地圖、定位及步行路線
 │  ├─ game-art.js      原創 SVG 圖形與校園場景
 │  ├─ games.js         遊戲狀態、互動、計時與成績
+│  ├─ reminders.js     今日提醒、行程提醒
+│  ├─ settings.js      設定視窗（白噪音音量）
+│  ├─ today.js         主選單的今日摘要
 │  └─ main.js          畫面切換、按鈕綁定、啟動所有模組（最後載入）
 ├─ vendor/leaflet/     Leaflet 1.9.4、樣式、圖示與授權
 ├─ icons/              app 圖示（加到主畫面用）
@@ -91,7 +112,7 @@ campus-helper/
 `index.html` 最下面依序載入：
 
 ```
-storage → i18n → utils → music → todo → expense → calendar → subjects → timer → leaflet → places → game-art → games → main
+storage → i18n → utils → ui → music → todo → expense → calendar → subjects → timer → leaflet → places → game-art → games → reminders → settings → today → main
 ```
 
 後面的檔案會用到前面檔案的函式（例如每個模組都用 `save()`、`t()`），所以：
@@ -107,16 +128,17 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 
 ```
 選語言畫面 (#splash)
-   │ 點「中文版」或「English」
+   │ 點「中文版」或「English」→ 跳出今日提醒 (#reminder-panel)（有內容才跳）
    ▼
-選單 (#menu) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer / #tab-places / #tab-games)
+選單 (#menu，最上面是今日摘要) ──點按鈕──▶ 功能頁 (#tab-todo / #tab-calendar / #tab-expense / #tab-timer / #tab-places / #tab-games)
    ▲                         │
    └──────── 返回 ◀──────────┘
 選單按「返回」→ 回到選語言畫面
 ```
 
 - 所有畫面都寫在 `index.html`，用 `hidden` 屬性決定顯示哪一個
-- 切換畫面的函式是 `main.js` 的 `showTab(tabId)`
+- 切換畫面的函式是 `main.js` 的 `showTab(tabId)`；它也負責播換頁動畫、回到選單時重算今日摘要
+- 標題列齒輪打開設定視窗 (#settings-panel)；提醒視窗、設定視窗都是蓋在畫面上的卡片（`.sheet`）
 
 ### 每個模組的共同寫法
 
@@ -144,14 +166,21 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 | 存檔名稱（key） | 實際名稱 | 哪個檔案 | 內容 |
 |---|---|---|---|
 | `todos` | `clh_todos` | todo.js | 待辦陣列 |
+| `remindedKeys` | `clh_remindedKeys` | reminders.js | 已經提醒過的行程（避免重複提醒），最多留 200 筆 |
+| `introSeen` | `clh_introSeen` | ui.js | 看過完整開場動畫了沒（`true` 之後只播短淡入） |
 | `gameRecords` | `clh_gameRecords` | games.js | 打猴子最高分及三種難度的排雷最快時間（毫秒） |
 | `places` | `clh_places` | places.js | 地點陣列 |
 | `events` | `clh_events` | calendar.js | 行程陣列 |
 | `expenses` | `clh_expenses` | expense.js | 記帳陣列 |
-| `timerSettings` | `clh_timerSettings` | timer.js | `{ studyMin, breakMin }` |
+| `monthlyBudget` | `clh_monthlyBudget` | expense.js | 每月預算金額，`0` = 沒設定 |
+| `timerSettings` | `clh_timerSettings` | timer.js | `{ studySec, breakSec, breakOn }`（秒；舊版 `{ studyMin, breakMin }` 會自動轉換） |
 | `studySessions` | `clh_studySessions` | timer.js | 讀書紀錄陣列 |
 | `musicOn` | `clh_musicOn` | music.js | `true` / `false` |
+| `bgmVolume` | `clh_bgmVolume` | music.js | 背景音樂音量 0 ~ 1（預設 `0.3`） |
 | `whiteNoiseOn` | `clh_whiteNoiseOn` | music.js | `true` / `false`（預設 `false`） |
+| `noiseVolume` | `clh_noiseVolume` | music.js | 白噪音音量 0 ~ 1（預設 `0.6`） |
+| `beepSound` | `clh_beepSound` | music.js | 提示音：`'beep'` 嗶嗶 / `'bell'` 鈴聲 / `'soft'` 柔和 |
+| `beepOn` | `clh_beepOn` | music.js | 提示聲開關，`true` / `false`（預設 `true`） |
 | `studySubjects` | `clh_studySubjects` | subjects.js | 科目名稱陣列，例如 `['ALU', 'OS']` |
 | `currentSubject` | `clh_currentSubject` | subjects.js | 目前選的科目，`''` = 未分類 |
 
@@ -166,9 +195,17 @@ storage → i18n → utils → music → todo → expense → calendar → subje
   deadline: '2026-11-25',    // 'YYYY-MM-DD'；空字串 '' = 沒有截止日
   status: 'urgent',          // 'todo' 未完成 / 'urgent' 緊急 / 'done' 已完成
   note: '備註文字',
-  photos: ['data:image/jpeg;base64,...']   // 壓縮後的照片（文字格式）
+  photos: ['data:image/jpeg;base64,...'],  // 壓縮後的照片（文字格式）
+  photosConfirmed: true      // 照片按過「確認」了沒；舊資料沒有這個欄位 → 有照片就當成已確認
 }
 ```
+
+- 照片流程（`buildNoteBox()`）：
+  - 修改中（`photosConfirmed: false`）：點照片 = 選取／取消（`togglePhotoSelect()`，選取的記在 `selectedPhotos`，不存檔）；「刪除」= `deleteSelectedPhotos()`（沒選時不能按）；「確認」= `setPhotosConfirmed(id, true)`
+  - 已確認：點照片 = 放大（`#photo-viewer`，點一下關閉）；「修改照片」= `setPhotosConfirmed(id, false)`
+  - 新加照片後自動回到修改中
+  - 縮圖上沒有 ×，避免誤刪
+- 新增時新的一筆淡入（`animateNew()`）、刪除時先淡出（`fadeOutThen()`），都在 `ui.js`
 
 - 列表排序：緊急 → 未完成 → 已完成；同狀態再依截止日（沒截止日排最後）
 - 照片會壓縮：最長邊 `PHOTO_MAX_SIZE = 1024` 像素、JPEG 品質 `PHOTO_QUALITY = 0.7`
@@ -196,12 +233,23 @@ storage → i18n → utils → music → todo → expense → calendar → subje
 ### 行事曆 `calendar.js`
 
 ```js
-{ id: ..., title: '小組討論', date: '2026-11-24', time: '14:30' }   // time 是 24 小時制
+{
+  id: ...,
+  title: '小組討論',
+  date: '2026-11-24',
+  time: '14:30',      // 24 小時制；'' = 整天（時間選填）
+  place: '圖書館 3F', // 選填，'' = 沒填
+  note: '帶筆電',     // 選填，'' = 沒填
+  remind: 10          // 提前幾分鐘提醒：-1 不提醒 / 10 / 60 / 1440
+}
 ```
 
+- 舊資料沒有 `place`、`note`、`remind` 欄位，照常顯示（當成沒填、不提醒）
 - 月曆從**星期日**開始排
-- 點日期格子 → 下方列出當天行程（依時間排序）
+- 點日期格子 → 下方列出當天行程（整天的排最前面，其他依時間排序），有填的地點、備註、提醒會顯示在名稱下面
 - 有行程的日期會有小圓點
+- 刪除前跳確認（`deleteEvent()`）
+- 行事曆只顯示「行程」；待辦的截止日不會顯示在月曆上（待辦和行事曆刻意分開）
 
 ### 記帳 `expense.js`
 
@@ -216,6 +264,7 @@ storage → i18n → utils → music → todo → expense → calendar → subje
   - `renderCategoryChart()` 分類橫條圖
   - `renderDayChart()` 每日直條圖（依分類堆疊，滑鼠移上去顯示金額）
   - `DAY_CHART_HEIGHT = 140` 直條圖最高高度（像素）
+- **每月預算**（`saveBudget()`、`renderBudget()`）：一個金額套用到每個月；清空或填 0 = 不設定；`BUDGET_WARN = 0.8`，用到 80% 進度條變紅
 
 ### 讀書計時 `timer.js`
 
@@ -231,18 +280,24 @@ IDLE（準備開始）──開始──▶ STUDY（讀書中）──時間到�
 
 - 剩餘時間用「結束時間點 `endTime` − 現在時間」計算，不是每秒減 1，所以不會越跑越不準
 - `tick()` 每秒執行一次；如果手機休眠很久才回來，`while` 迴圈會一次補算經過的階段
-- 每完成一段讀書時間，`recordSession()` 記一筆：`{ date, minutes, subject }`
+- 時間都用**秒**存：設定 `{ studySec, breakSec, breakOn }`，預設寫在 `DEFAULT_TIMER`（25 分／5 分／要休息）
+- 畫面上分、秒分開填（`readSeconds()`）；讀書 1 秒～120 分、休息 1 秒～60 分、秒數 0～59。填錯時顯示紅字提示、「開始」不能按，**不會跳視窗也不會改回去**（使用者可能還在改）
+- `breakOn = false`（「需要休息時間」沒勾）：讀書時間到 → 記錄 → 回到 IDLE，不進入休息；休息的輸入框變淡、不能填
+- 每完成一段讀書時間，`recordSession()` 記一筆：`{ date, seconds, subject }`
   - `subject` 是「完成那一刻」選的科目；`''` = 未分類
-  - 舊紀錄沒有 `subject` 欄位，一律當成未分類（不需要轉換舊資料）
+  - 舊紀錄沒有 `subject` 欄位，一律當成未分類
+  - 舊版用分鐘存（`minutes`），`convertOldTimerData()` 打開時會自動轉成秒，只轉一次
+- 顯示時間用 `durationText()`：例 `25 分鐘`、`25 分 30 秒`、`30 秒`
 - 一週從**星期一**開始算（`mondayString()`）
 - **離開計時頁會自動暫停**：按返回或切到其他頁時，`main.js` 的 `showTab()` 會呼叫 `timerPause()`；白噪音跟著停、背景音樂恢復。回到計時頁按「開始」從暫停的時間繼續
-- 換階段時響提示音：開始休息響 2 聲、開始讀書響 3 聲（`playBeep()`）
+- **切到別的 App、回主畫面或關螢幕也會自動暫停**（`initTimer()` 裡的 `visibilitychange`）
+- 換階段時響提示音：讀書結束（開始休息或停止）響 2 聲、開始讀書響 3 聲（`playBeep()`）
 
 ### 讀書科目與圓餅圖 `subjects.js`
 
 - 科目由使用者在計時頁自己新增／刪除（`addSubject()`、`deleteSubject()`），下拉選單選這次讀哪一科
 - 刪除科目**不會刪掉已記錄的時間**，圓餅圖仍會顯示該科目
-- `renderStudyPie()`：加總**今天**每個科目的分鐘數，用 CSS 的 `conic-gradient` 畫圓餅（不用圖表套件）；右邊列出分鐘與百分比
+- `renderStudyPie()`：加總**今天**每個科目的秒數，用 CSS 的 `conic-gradient` 畫圓餅（不用圖表套件）；右邊列出時間與百分比
   - 由 `timer.js` 的 `renderTimer()` 呼叫，所以完成一段讀書時間後會自動更新
   - 只算「完成」的讀書時段；讀到一半按重設不會記錄
 - 顏色：`SUBJECT_COLORS`，依今天第一次出現的順序分配
@@ -250,18 +305,22 @@ IDLE（準備開始）──開始──▶ STUDY（讀書中）──時間到�
 
 ### 聲音 `music.js`
 
-- 背景音樂：`BGM_FILE = 'music/bgm.mp3'`、音量 `BGM_VOLUME = 0.3`
+- 背景音樂：`BGM_FILE = 'music/bgm.mp3'`、預設音量 `BGM_VOLUME = 0.3`（使用者可在設定裡調，`setBgmVolume()`，存在 `bgmVolume`）
 - 瀏覽器規定「使用者點過畫面才能出聲音」，所以音樂在**點語言按鈕時**才開始播（`startBgm()`），回到選語言畫面時停止（`stopBgm()`）
-- 切到別的 App 時暫停，回來時繼續
-- 提示音用 **Web Audio API** 直接產生，不需要音樂檔；聲音引擎在按計時「開始」時啟動（`unlockBeep()`）
-- 🎵 按鈕只控制背景音樂，不影響提示音和白噪音
+- `startBgm()` 同時啟動 **Web Audio** 的聲音引擎（`unlockBeep()`），之後行程提醒時間到才響得出來
+- **背景音樂接到 Web Audio 的音量控制（GainNode）播放**（`routeBgm()`），Android、iPhone 都一樣：iPhone 不允許網頁用 `bgm.volume` 調音量，用 GainNode（`bgmGain`）調，兩邊音量一樣，設定裡的滑桿兩邊都有效。`<audio>` 本身設成 1，避免變成「滑桿音量 × 滑桿音量」。直接雙擊 `index.html`（`file://`）時不接（接了會沒聲音），改用 `bgm.volume`
+- `navigator.audioSession.type = 'playback'`：讓 iPhone（約 iOS 16.4／17 以上）的提示音、白噪音不受側邊靜音開關影響，跟 Android 一樣；其他瀏覽器沒有這個功能，會自動略過
+- 切到別的 App 時暫停，回來時繼續（回來時會叫醒聲音引擎）
+- ♪ 按鈕只控制背景音樂，不影響提示音和白噪音；用文字符號 ♪ 而不是 emoji，Android 上才不會變灰色
+- **提示音**用 Web Audio API 直接產生，不需要音樂檔：`BEEP_SOUNDS` 有 `beep`（嗶嗶）、`bell`（鈴聲）、`soft`（柔和）三種，`playTone()` 發出單音；`beepOn = false` 時 `playBeep()` 不響
 - **讀書白噪音**：計時頁的勾選框「讀書時播放白噪音」，預設不勾
   - 有勾 ＋ 計時器在「讀書中」→ 播白噪音，**背景音樂自動暫停**
-  - 休息、暫停、重設、取消勾選 → 白噪音停止，背景音樂恢復（如果 🎵 是開的）
-  - 白噪音播放期間按 🎵 打開音樂，不會馬上播，等白噪音停止才播（避免兩個聲音疊在一起）
+  - 休息、暫停、重設、取消勾選 → 白噪音停止，背景音樂恢復（如果 ♪ 是開的）
+  - 白噪音播放期間按 ♪ 打開音樂，不會馬上播，等白噪音停止才播（避免兩個聲音疊在一起）
   - 聲音是**海浪聲**：播放 `music/ocean.mp3`（由 elevenlabs.io 免費方案生成，**依規定要標註來源**，計時頁勾選框下方已標註，報告也要寫）
   - 檔案頭尾已做交叉淡化（crossfade），可以無縫循環；用 Web Audio API 播放（`loadWaveBuffer()` 讀檔、`startWhiteNoise()` 播放）
-  - 可調整：檔名 `NOISE_FILE`、音量 `NOISE_VOLUME`
+  - 可調整：檔名 `NOISE_FILE`、預設音量 `NOISE_VOLUME`（使用者可在設定裡調，`setNoiseVolume()`）
+  - 開始時 `NOISE_FADE_IN` 秒淡入、停止時 `NOISE_FADE_OUT` 秒淡出（用 GainNode）
   - 換成別的聲音：把新檔案改名成 `ocean.mp3` 覆蓋即可，但頭尾沒處理過的話，循環時接縫處可能會不順；並記得更新來源標註（`i18n.js` 的 `noiseCredit`）
   - 讀檔用 `fetch()`；直接雙擊 `index.html` 打開時瀏覽器不讓程式讀檔，會自動改用備用方式（`<audio>`，變數 `noiseFallback`）播放，一樣有聲音，但循環接縫可能沒那麼順。正式使用建議用 Live Server 或 GitHub Pages
   - 開關判斷寫在 `updateWhiteNoise()`，由 `timer.js` 的 `renderTimer()` 每次呼叫
@@ -271,10 +330,38 @@ IDLE（準備開始）──開始──▶ STUDY（讀書中）──時間到�
 - **service worker**：瀏覽器在背景執行的小程式，可以攔截 app 對檔案的請求
 - 第一次打開時，把 `FILES` 清單裡的檔案全部存到手機（Cache Storage）
 - 之後每次要檔案：**先從網路抓最新版並更新備份；沒網路才用備份**，所以重新上傳後大家有網路時就會拿到新版
-- 音樂用 `<audio>` 播放時瀏覽器會用 Range 請求（只要檔案的一段），沒網路時由 `rangeResponse()` 從備份切出那一段
+- **例外：音樂檔（`music/`）先用備份，沒有備份才上網抓**（`musicResponse()`）。原因：連著校園 Wi-Fi 但還沒登入、或訊號很弱時，網路請求會卡住，背景音樂一直等不到檔案
+- 音樂用 `<audio>` 播放時瀏覽器會用 Range 請求（只要檔案的一段），由 `sliceRange()` 從備份切出那一段
 - 在 `main.js` 最後註冊；只有 https（GitHub Pages）或 Live Server 有效，直接雙擊 `index.html` 打開時會自動略過
 - **新增檔案（js、圖片、音樂）時，要把路徑加進 `sw.js` 的 `FILES`**，不然離線時會少那個檔案
 - 想強制大家重新下載全部檔案：替 `CACHE_NAME` 換一個新的 `clh-v` 版本名稱
+
+### 提醒 `reminders.js`
+
+- `startReminders()`：選完語言時由 `main.js` 呼叫；跳出今日提醒（`showOpenReminders()`），並開始每 30 秒檢查一次（`REMIND_CHECK_MS`）
+- 提醒時間 = 行程開始時間 − `remind` 分鐘；整天的行程以早上 8:00（`ALL_DAY_TIME`）來算
+- 已提醒過的存在 `remindedKeys`，改了行程的日期、時間或提醒設定會重新提醒
+- 從背景回到 app 時馬上檢查一次；app 在背景或關掉時不會提醒（沒有手機通知、沒有推播伺服器）
+
+### 今日摘要 `today.js`
+
+- `renderTodaySummary()`：回到選單時（`showTab('menu')`）重新計算今天到期的待辦、今天的行程、今天的花費
+- 每一類最多列 2 筆名稱（`TODAY_SHOW_MAX`），其他用「等」帶過
+
+### 設定 `settings.js`
+
+- 標題列齒輪打開；有背景音樂音量、白噪音音量兩個滑桿（0～100%，存成 0～1）
+- 背景音樂滑桿 → `setBgmVolume()`；白噪音滑桿 → `setNoiseVolume()`（都在 `music.js`），拉的時候馬上生效
+- 點視窗外面的暗色區域或「關閉」都會關掉
+
+### 動畫 `ui.js`
+
+- `animateNew(listId, id)`：新增後讓新的一筆淡入（列表項目要有 `data-id`）
+- `fadeOutThen(el, fn)`：先淡出 0.2 秒再執行刪除
+- `playPageAnimation()`：換頁動畫（`page-forward` 從右滑入、`page-back` 從左滑回、`page-fade` 淡入）
+- `initSplashAnimation()`：開場動畫，第一次完整播放、之後短淡入
+- 手機開了「減少動態效果」時 `<body>` 加上 `no-anim`，CSS 取消所有動畫
+- 動畫只用 `transform`、`opacity`，每個 0.2～0.5 秒，播放時可以直接操作
 
 ### 共用工具 `utils.js`
 
@@ -377,7 +464,7 @@ categories: { '餐費': 'Food', '交通': 'Transport', '油費': 'Gas', ... }
 
 ### 範例 2：改計時器預設時間
 
-`timer.js` 有**兩個地方**寫 `{ studyMin: 25, breakMin: 5 }`（第一次宣告、`initTimer()` 的 `load` 預設值），兩個都要改。
+改 `timer.js` 最上面的 `DEFAULT_TIMER = { studySec: 25 * 60, breakSec: 5 * 60, breakOn: true }`（時間單位是秒）。
 注意：已經改過設定的使用者會沿用他自己存的值，不受預設值影響。
 
 ### 範例 3：換背景音樂
@@ -390,6 +477,7 @@ categories: { '餐費': 'Food', '交通': 'Transport', '油費': 'Gas', ... }
 | 要改的東西 | 位置 |
 |---|---|
 | 主色（標題列、按鈕的藍色 `#3b6ea5`） | `style.css` 搜尋 `#3b6ea5`；`manifest.json` 的 `theme_color`；`index.html` 的 `theme-color` |
+| App 名稱 | `index.html` 的 `<title>`、兩個 `<h1>`、`apple-mobile-web-app-title`；`manifest.json` 的 `name`、`short_name`（手機要刪掉圖示重新加到主畫面才會更新） |
 | 待辦三種狀態顏色 | `style.css` 搜尋 `todo`、`urgent`、`done` |
 | 記帳分類顏色 | `expense.js` 的 `CATEGORY_COLORS` |
 
@@ -421,42 +509,9 @@ categories: { '餐費': 'Food', '交通': 'Transport', '油費': 'Gas', ... }
 
 返回按鈕和畫面切換不用改，`showTab()` 會自動處理。
 
-### 用 AI 協助修改
-
-可以把相關檔案（通常是 `index.html` + 要改的 js + `i18n.js`）和本文件一起給 AI，並說明：
-
-> 這是一個純 HTML/CSS/JS 的網頁 app，沒有後端，資料存在 LocalStorage。請只修改我要求的部分，不要改變其他程式的邏輯和變數名稱，不要改存檔名稱和資料格式。新文字中英文都要加到 i18n.js。請列出修改前和修改後的程式碼。
-
-AI 改完後，照第 9 節測試清單測過再採用。
-
 ---
 
-## 9. 測試清單
-
-每次修改後至少跑一次：
-
-- [ ] F12 Console 沒有紅字
-- [ ] 選語言畫面 → 中文版、English 都能進入
-- [ ] 選單 6 個按鈕都能進入對應功能，「返回」正常
-- [ ] 選單按「返回」回到選語言畫面，音樂停止
-- [ ] 遊戲：兩款遊戲均可進出，暫停續玩、最高分、三種難度、長按插旗、離線重開正常
-- [ ] 地點：新增與編輯、分類和標記同步、照片、刪除確認、定位、已存起點、步行路線、Google Maps、離線查閱
-- [ ] 待辦：新增（有／沒有截止日）、改狀態、刪除（會跳確認）、備註文字、加照片、刪照片
-- [ ] 行事曆：新增行程、切換月份、點日期看行程、刪除
-- [ ] 記帳：新增、刪除、切換月份、圖表和每日明細正確
-- [ ] 計時：開始、暫停、繼續、重設；把讀書／休息設成 1 分鐘，確認換階段和提示音
-- [ ] 計時中按返回或切到其他頁 → 時間暫停、白噪音停；回來按開始可繼續
-- [ ] 🎵 按鈕開關音樂；重新整理後設定還在
-- [ ] 新增科目（含重複名稱會提示）、刪除科目；讀完一段後圓餅圖和百分比正確；中英文都正常
-- [ ] 勾選白噪音 → 開始讀書：白噪音響、背景音樂停；暫停／休息：白噪音停、背景音樂恢復
-- [ ] **重新整理頁面，所有資料都還在**
-- [ ] 有網路打開一次後，關掉網路（飛航模式）再打開，app 仍正常
-- [ ] 中文版、英文版文字都正常（沒有 `undefined`）
-- [ ] F12 手機模式看版面，沒有需要左右滑的情況
-
----
-
-## 10. 上傳到 GitHub Pages
+## 9. 上傳到 GitHub Pages
 
 讓手機可以用網址打開，並「加到主畫面」。
 
@@ -472,7 +527,7 @@ AI 改完後，照第 9 節測試清單測過再採用。
 
 ---
 
-## 11. 已知限制
+## 10. 已知限制
 
 | 限制 | 說明 |
 |---|---|
@@ -481,13 +536,17 @@ AI 改完後，照第 9 節測試清單測過再採用。
 | 備註是明文 | 沒有加密，不要存真的帳號密碼 |
 | 第一次打開需要網路 | 第一次打開時才會把檔案存到手機，之後沒網路也能用 |
 | iPhone 主畫面版和 Safari 版資料分開 | 加到主畫面後固定從圖示打開 |
-| 計時器在背景可能暫停 | 手機鎖螢幕或切 App 時，瀏覽器可能暫停程式；回來後會補算，但提示音可能沒響 |
+| 計時器切到背景會自動暫停 | 手機鎖螢幕或切 App 時自動暫停，回來按開始繼續 |
+| 行程提醒只在 app 開著時有效 | app 在背景或關掉時不會提醒（沒有手機通知、沒有推播伺服器）；回到 app 會馬上檢查 |
+| iPhone 靜音開關 | iOS 約 16.4／17 以上提示音、白噪音不受靜音開關影響；更舊的 iOS 打開靜音開關時沒聲音 |
+| 主畫面圖示名稱會被截斷 | 名稱太長，手機桌面只顯示前面幾個字（例如「University…」） |
+| 往下拉不回彈 | iOS 16 以下仍會回彈（只影響手感） |
 | 背景音樂要點過畫面才能播 | 瀏覽器規定，無法改 |
 | 記帳每日直條圖的日期字很小 | 手機上 1～31 擠在一起，較難閱讀 |
 
 ---
 
-## 12. 名詞解釋
+## 11. 名詞解釋
 
 | 名詞 | 意思 |
 |---|---|
@@ -497,6 +556,8 @@ AI 改完後，照第 9 節測試清單測過再採用。
 | FSM | Finite State Machine，有限狀態機：用「狀態」和「事件」描述程式行為 |
 | data URL | 把圖片轉成一長串文字，才能存進 LocalStorage |
 | Web Audio API | 瀏覽器內建的聲音功能，可以用程式直接產生聲音 |
+| GainNode | Web Audio 裡控制音量的元件，用來調背景音樂、白噪音的大小聲和淡入淡出 |
+| service worker | 瀏覽器在背景執行的小程式，可以攔截檔案請求，用來做離線功能 |
 | manifest | 給手機看的 app 設定檔（名稱、圖示、顏色） |
 | GitHub Pages | GitHub 的免費網頁空間 |
 | XSS | 惡意程式碼透過使用者輸入塞進網頁的攻擊方式 |

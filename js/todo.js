@@ -15,6 +15,8 @@ const PHOTO_MAX_SIZE = 1024;     // 照片最長邊縮到 1024 像素
 const PHOTO_QUALITY = 0.7;       // JPEG 壓縮品質（0～1）
 
 // ---------- 初始化 ----------
+let selectedPhotos = {};  // 修改照片時選取了哪些：{ 待辦 id: [第幾張, ...] }（不用存檔，重新整理就清空）
+
 function initTodo() {
   todos = load('todos', []);
 
@@ -53,8 +55,9 @@ function addTodo() {
     return;
   }
 
+  const id = makeId(todos);
   todos.push({
-    id: makeId(todos),
+    id: id,
     title: title,
     deadline: deadlineInput.value,
     status: statusSelect.value,
@@ -67,6 +70,7 @@ function addTodo() {
   deadlineInput.value = '';
   statusSelect.value = 'todo';
   renderTodo();
+  animateNew('todo-list', id);   // 新的一筆淡入（ui.js）
 }
 
 // ---------- 找到某一筆 ----------
@@ -84,18 +88,20 @@ function setTodoStatus(id, status) {
 }
 
 // ---------- 刪除 ----------
-function deleteTodo(id) {
+function deleteTodo(id, li) {
   if (!confirm(t('todoConfirmDelete'))) {
     return;
   }
-  todos = todos.filter(function (todo) {
-    return todo.id !== id;
+  fadeOutThen(li, function () {   // 先淡出再刪（ui.js）
+    todos = todos.filter(function (todo) {
+      return todo.id !== id;
+    });
+    openNotes = openNotes.filter(function (n) {
+      return n !== id;
+    });
+    save('todos', todos);
+    renderTodo();
   });
-  openNotes = openNotes.filter(function (n) {
-    return n !== id;
-  });
-  save('todos', todos);
-  renderTodo();
 }
 
 // ---------- 展開／收合備註 ----------
@@ -136,6 +142,7 @@ function addPhotos(id, files) {
         newPhotos.forEach(function (p) {
           todo.photos.push(p);
         });
+        todo.photosConfirmed = false;   // 新加的照片還沒確認：維持修改中
         if (!save('todos', todos)) {
           todo.photos.splice(before);   // 存不進去 → 把剛加的照片拿掉
           alert(t('storageFull'));
@@ -146,9 +153,45 @@ function addPhotos(id, files) {
   });
 }
 
-// ---------- 刪除照片 ----------
-function deletePhoto(id, index) {
-  findTodo(id).photos.splice(index, 1);
+// ---------- 照片：確認／修改／選取／刪除 ----------
+// 規則：
+//   修改中（還沒確認）：點照片 = 選取／取消選取（藍框 + ✓），按「刪除」刪掉選取的照片，按「確認」完成
+//   確認後：照片不能更動，點照片 = 放大看；要再改按「修改照片」
+// 存檔欄位 photosConfirmed：true = 已確認；false = 修改中；舊資料沒有這個欄位 → 有照片就當成已確認
+function photosLocked(todo) {
+  return todo.photos.length > 0 && todo.photosConfirmed !== false;
+}
+
+function setPhotosConfirmed(id, confirmed) {
+  findTodo(id).photosConfirmed = confirmed;
+  selectedPhotos[id] = [];   // 確認或開始修改時，都清掉選取
+  save('todos', todos);
+  renderTodo();
+}
+
+// 點照片（修改中）：選取 ↔ 取消選取
+function togglePhotoSelect(id, index) {
+  const list = selectedPhotos[id] || [];
+  const pos = list.indexOf(index);
+  if (pos === -1) {
+    list.push(index);
+  } else {
+    list.splice(pos, 1);
+  }
+  selectedPhotos[id] = list;
+  renderTodo();
+}
+
+// 刪除選取的照片（從後面往前刪，前面照片的編號才不會跑掉）
+function deleteSelectedPhotos(id) {
+  const todo = findTodo(id);
+  const list = (selectedPhotos[id] || []).slice().sort(function (a, b) {
+    return b - a;
+  });
+  list.forEach(function (index) {
+    todo.photos.splice(index, 1);
+  });
+  selectedPhotos[id] = [];
   save('todos', todos);
   renderTodo();
 }
@@ -236,6 +279,7 @@ function renderTodo() {
 function buildTodoItem(todo) {
   const li = document.createElement('li');
   li.className = 'list-item todo-item status-' + todo.status;
+  li.dataset.id = todo.id;   // 新增動畫用：找到剛新增的那一筆
 
   // 狀態下拉選單
   const select = document.createElement('select');
@@ -276,7 +320,7 @@ function buildTodoItem(todo) {
   del.className = 'del-btn';
   del.textContent = t('del');
   del.addEventListener('click', function () {
-    deleteTodo(todo.id);
+    deleteTodo(todo.id, li);
   });
 
   li.appendChild(select);
@@ -304,32 +348,59 @@ function buildNoteBox(todo) {
   box.appendChild(textarea);
 
   // 照片
+  const locked = photosLocked(todo);
+  const selected = selectedPhotos[todo.id] || [];
   const grid = document.createElement('div');
   grid.className = 'photo-grid';
   todo.photos.forEach(function (src, index) {
     const cell = document.createElement('div');
     cell.className = 'photo-cell';
+    if (!locked && selected.indexOf(index) !== -1) {
+      cell.classList.add('selected');   // 選取中：藍框 + ✓（CSS）
+    }
 
     const img = document.createElement('img');
     img.src = src;
     img.alt = 'photo';
     img.addEventListener('click', function () {
-      document.getElementById('photo-viewer-img').src = src;
-      document.getElementById('photo-viewer').hidden = false;
+      if (locked) {
+        // 已確認：點一下放大，再點一下關閉
+        document.getElementById('photo-viewer-img').src = src;
+        document.getElementById('photo-viewer').hidden = false;
+      } else {
+        togglePhotoSelect(todo.id, index);   // 修改中：選取／取消選取
+      }
     });
 
-    const delPhoto = document.createElement('button');
-    delPhoto.className = 'photo-del';
-    delPhoto.textContent = '×';
-    delPhoto.addEventListener('click', function () {
-      deletePhoto(todo.id, index);
-    });
-
+    // 縮圖上不放刪除按鈕，避免誤刪
     cell.appendChild(img);
-    cell.appendChild(delPhoto);
     grid.appendChild(cell);
   });
   box.appendChild(grid);
+
+  // 照片下面那一列：左邊「加入照片」，右邊「確認」「刪除」或「修改照片」
+  const row = document.createElement('div');
+  row.className = 'photo-actions';
+  box.appendChild(row);
+
+  if (locked) {
+    const editBtn = document.createElement('button');
+    editBtn.className = 'nav-btn';
+    editBtn.textContent = t('photoEdit');
+    editBtn.addEventListener('click', function () {
+      setPhotosConfirmed(todo.id, false);
+    });
+    row.appendChild(document.createElement('span'));   // 左邊空著，按鈕靠右
+    row.appendChild(editBtn);
+    return box;
+  }
+
+  if (todo.photos.length > 0) {
+    const hint = document.createElement('p');
+    hint.className = 'photo-hint';
+    hint.textContent = t('photoSelectHint');
+    box.insertBefore(hint, row);
+  }
 
   // 加入照片按鈕（點文字就會開啟選擇檔案）
   const addLabel = document.createElement('label');
@@ -345,7 +416,31 @@ function buildNoteBox(todo) {
     }
   });
   addLabel.appendChild(fileInput);
-  box.appendChild(addLabel);
+  row.appendChild(addLabel);
+
+  if (todo.photos.length > 0) {
+    const btns = document.createElement('div');
+    btns.className = 'photo-btns';
+
+    const okBtn = document.createElement('button');
+    okBtn.className = 'primary-btn';
+    okBtn.textContent = t('photoKeep');
+    okBtn.addEventListener('click', function () {
+      setPhotosConfirmed(todo.id, true);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'photo-delete-btn';
+    delBtn.textContent = (selected.length > 0) ? tf('photoDeleteN', { n: selected.length }) : t('photoDelete');
+    delBtn.disabled = (selected.length === 0);   // 沒選照片時不能按
+    delBtn.addEventListener('click', function () {
+      deleteSelectedPhotos(todo.id);
+    });
+
+    btns.appendChild(okBtn);
+    btns.appendChild(delBtn);
+    row.appendChild(btns);
+  }
 
   return box;
 }
